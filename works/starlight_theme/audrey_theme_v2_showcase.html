@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audrey Starlight v2.0 · 全套主题预览</title>
+  <style>
+    :root {
+      --background: #090e1d;
+      --foreground: #edf2ff;
+      --card: #111830;
+      --border: rgba(167, 139, 250, 0.25);
+      --primary: #a78bfa;
+      --primary-foreground: #0a0d1a;
+      --muted-foreground: #94a3c8;
+    }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    }
+  </style>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-xl font-semibold tracking-tight">Audrey Starlight v2.0 · 终极典藏版</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-mono bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            4 组 · 8 套预设
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          每套预设均配备深浅双模式、`*Strong` 高对比度覆盖、18 项代码高亮、阅读栏 `chatColumn` 星轨边饰与 60fps 动态首页壁纸，下方由 JS 实时计算 WCAG 2.1 对比度。
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs">
+        <button data-filter="all" class="flt px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">全部 (8)</button>
+        <button data-filter="dark" class="flt px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">深色 (4)</button>
+        <button data-filter="light" class="flt px-3 py-1.5 rounded-lg border border-[var(--border)] cursor-pointer">浅色 (4)</button>
+      </div>
+    </header>
+
+    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </div>
+
+  <script>
+    (function () {
+      const THEMES = [
+        {
+          label: 'Audrey Starlight', mode: 'dark', tag: '旗舰 · 动态 WebP 奥黛丽冬夜',
+          home: 'audrey-home-dark.webp', chat: 'audrey-home-dark.jpg (0.30)', col: 'chat-column-dark.svg',
+          bg: '#090e1d', card: '#111830', fg: '#edf2ff', primary: '#a78bfa', primaryFg: '#0a0d1a',
+          code: '#7dd3fc', comment: '#8494bd', kw: '#c084fc', fn: '#60a5fa', str: '#86efac', num: '#fcd34d', cls: '#fde68a'
+        },
+        {
+          label: 'Audrey Starlight', mode: 'light', tag: '旗舰 · 动态 WebP 奥黛丽晨曦',
+          home: 'audrey-home-light.webp', chat: 'audrey-home-light.jpg (0.24)', col: 'chat-column-light.svg',
+          bg: '#f5f7fd', card: '#ffffff', fg: '#1a2038', primary: '#5b3df5', primaryFg: '#ffffff',
+          code: '#3730a3', comment: '#5c678d', kw: '#6d28d9', fn: '#1d4ed8', str: '#047857', num: '#a16207', cls: '#b45309'
+        },
+        {
+          label: 'Audrey Nebula', mode: 'dark', tag: '极光星云 · 60fps CSS SVG',
+          home: 'nebula-home-dark.svg', chat: 'chat-stars-dark.svg', col: 'chat-column-dark.svg',
+          bg: '#0c081a', card: '#16102b', fg: '#f5efff', primary: '#e879f9', primaryFg: '#13071d',
+          code: '#67e8f9', comment: '#9a87b8', kw: '#c084fc', fn: '#7dd3fc', str: '#6ee7b7', num: '#fdba74', cls: '#fde68a'
+        },
+        {
+          label: 'Audrey Nebula', mode: 'light', tag: '樱紫薄雾 · 60fps CSS SVG',
+          home: 'nebula-home-light.svg', chat: 'chat-stars-light.svg', col: 'chat-column-light.svg',
+          bg: '#faf6ff', card: '#ffffff', fg: '#241638', primary: '#be185d', primaryFg: '#ffffff',
+          code: '#5b21b6', comment: '#6d5c84', kw: '#9333ea', fn: '#4338ca', str: '#047857', num: '#c2410c', cls: '#9a3412'
+        },
+        {
+          label: 'Audrey Nocturne', mode: 'dark', tag: '琥珀星灯 · 护眼暖夜 SVG',
+          home: 'nocturne-home-dark.svg', chat: '纯净无干扰', col: 'chat-column-amber-dark.svg',
+          bg: '#11111b', card: '#1a1826', fg: '#f6efe2', primary: '#fbbf24', primaryFg: '#171209',
+          code: '#fcd34d', comment: '#9d95a6', kw: '#d8b4fe', fn: '#fcd34d', str: '#a7f3d0', num: '#fdba74', cls: '#fef08a'
+        },
+        {
+          label: 'Audrey Nocturne', mode: 'light', tag: '暖纸书房 · 复古阅读 SVG',
+          home: 'nocturne-home-light.svg', chat: '纯净无干扰', col: 'chat-column-amber-light.svg',
+          bg: '#fbf7ef', card: '#fffdf8', fg: '#262133', primary: '#b45309', primaryFg: '#ffffff',
+          code: '#92400e', comment: '#6c6373', kw: '#7c2d12', fn: '#1e40af', str: '#047857', num: '#b45309', cls: '#92400e'
+        },
+        {
+          label: 'Audrey Orbital', mode: 'dark', tag: '极简星轨 · 纯代码深空 SVG',
+          home: 'orbital-home-dark.svg', chat: '纯净无干扰', col: 'chat-column-dark.svg',
+          bg: '#090d16', card: '#101726', fg: '#e9f1ff', primary: '#38bdf8', primaryFg: '#06111d',
+          code: '#a5f3fc', comment: '#7c8fae', kw: '#a78bfa', fn: '#38bdf8', str: '#6ee7b7', num: '#fcd34d', cls: '#fde68a'
+        },
+        {
+          label: 'Audrey Orbital', mode: 'light', tag: '极简晴空 · 纯代码日间 SVG',
+          home: 'orbital-home-light.svg', chat: '纯净无干扰', col: 'chat-column-light.svg',
+          bg: '#f4f7fb', card: '#ffffff', fg: '#162033', primary: '#1d4ed8', primaryFg: '#ffffff',
+          code: '#0369a1', comment: '#586985', kw: '#6d28d9', fn: '#1d4ed8', str: '#047857', num: '#0e7490', cls: '#b45309'
+        }
+      ];
+
+      function lum(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+      }
+      function ratio(a, b) {
+        const l1 = lum(a), l2 = lum(b);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+      function badge(r, minAA) {
+        const ok = r >= minAA;
+        return `<span class="px-1.5 py-0.5 rounded font-mono tabular-nums text-xs" style="background:${ok ? 'rgba(34,197,94,0.16)' : 'rgba(244,63,94,0.16)'};color:${ok ? '#16a34a' : '#e11d48'}">${r.toFixed(1)}:1</span>`;
+      }
+
+      const grid = document.getElementById('grid');
+      const fltBtns = Array.from(document.querySelectorAll('.flt'));
+      let filter = 'all';
+
+      function render() {
+        fltBtns.forEach(b => {
+          const active = b.dataset.filter === filter;
+          b.style.background = active ? 'var(--primary)' : 'var(--card)';
+          b.style.color = active ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+        });
+
+        const list = THEMES.filter(t => filter === 'all' || t.mode === filter);
+        grid.innerHTML = list.map(t => {
+          const fgBg = ratio(t.fg, t.bg);
+          const pri = ratio(t.primaryFg, t.primary);
+          const cmt = ratio(t.comment, t.card);
+          return `
+            <article class="rounded-2xl overflow-hidden border" style="background:${t.bg}; color:${t.fg}; border-color:${t.primary}44;">
+              <div class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-base font-semibold">${t.label}</h2>
+                      <span class="px-2 py-0.5 rounded-full text-xs font-mono" style="background:${t.primary}; color:${t.primaryFg};">${t.mode}</span>
+                    </div>
+                    <p class="text-xs mt-0.5 opacity-75">${t.tag}</p>
+                  </div>
+                  <div class="flex gap-1">
+                    ${[t.primary, t.code, t.kw, t.str, t.num].map(c => `<span class="w-4 h-4 rounded-full border border-white/20" style="background:${c}"></span>`).join('')}
+                  </div>
+                </div>
+
+                <div class="rounded-xl p-3 font-mono text-xs leading-relaxed border" style="background:${t.card}; border-color:${t.primary}2e;">
+                  <div><span style="color:${t.comment}">// ${t.home}</span></div>
+                  <div><span style="color:${t.kw}">const</span> <span style="color:${t.cls}">Audrey</span> = <span style="color:${t.fn}">createTheme</span>({</div>
+                  <div class="pl-4">greeting: <span style="color:${t.str}">"欢迎回到星轨天文台"</span>,</div>
+                  <div class="pl-4">fps: <span style="color:${t.num}">60</span>, strongContrast: <span style="color:${t.code}">true</span></div>
+                  <div>});</div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t" style="border-color:${t.primary}22;">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="opacity-70">正文</span>${badge(fgBg, 4.5)}
+                    <span class="opacity-70">按钮</span>${badge(pri, 4.5)}
+                    <span class="opacity-70">注释</span>${badge(cmt, 3.0)}
+                  </div>
+                  <span class="opacity-65 font-mono">${t.col}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      fltBtns.forEach(b => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>奥黛丽 · 冬夜天文台总大厅</title>
+  <meta name="description" content="奥黛丽 · 冬夜天文台总大厅 — 本地全能启动器 + GitHub Pages 在线展厅双模门户，汇集桌宠 v5.1、2027 跨年烟花、星轨白噪音混音台、互动网页、视频与原画画廊。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Low-Overhead Winter Starfield & Four-Point Star Canvas -->
+  <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
+
+  <div class="hub-shell">
+    <!-- Top Portal Header -->
+    <header class="portal-header glass-panel">
+      <div class="brand-cluster">
+        <div class="avatar-halo" title="欢迎回到冬夜天文台 ♪">
+          <img
+            src="assets/avatar.png"
+            alt="奥黛丽头像"
+            class="brand-avatar"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          >
+          <span class="avatar-fallback" aria-hidden="true">✦</span>
+          <span class="star-spark" aria-hidden="true">✦</span>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-line">
+            <h1>奥黛丽 · 冬夜天文台总大厅</h1>
+            <span id="modeBadge" class="mode-badge mode-static" title="正在检测本地桥接服务状态">
+              <span class="mode-dot" aria-hidden="true"></span>
+              <span id="modeBadgeText">在线展厅模式</span>
+            </span>
+          </div>
+          <p id="audreyWhisper" class="audrey-whisper" role="status" aria-live="polite">
+            四芒星灯已经点亮啦～今晚想和奥黛丽一起看烟花、听白噪音，还是逛逛原画画廊喵？
+          </p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Real-time 2027 New Year Countdown Capsule -->
+        <a
+          id="nyCountdownPill"
+          class="countdown-capsule"
+          href="works/audrey_2027_countdown/index.html"
+          target="_blank"
+          rel="noopener"
+          title="点击直接打开 2027 跨年互动烟花"
+        >
+          <svg class="star4-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z"/>
+          </svg>
+          <span id="nyCountdownLabel" class="countdown-label">距 2027 跨年</span>
+          <span id="nyCountdownValue" class="countdown-value tabular-nums">--:--:--</span>
+        </a>
+
+        <!-- Dual Theme Toggle -->
+        <button id="themeToggleBtn" class="theme-btn" type="button" title="切换午夜星空 / 晨光白昼主题">
+          <svg id="themeMoonSvg" class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+          </svg>
+          <svg id="themeSunSvg" class="ui-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span id="themeToggleText">午夜星空</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Companion Status Banner (Sanitized Local Pet Stats OR Static Showcase Overview) -->
+    <section id="companionStrip" class="companion-strip glass-panel" aria-label="奥黛丽伙伴状态栏">
+      <!-- Populated dynamically by app.js based on Local Bridge vs Static Exhibition mode -->
+    </section>
+
+    <!-- Category Filter Tabs & Search Dock -->
+    <nav class="filter-dock glass-panel" aria-label="作品分类筛选与搜索">
+      <div id="categoryTabs" class="category-tabs" role="tablist">
+        <button type="button" class="cat-tab active" role="tab" aria-selected="true" data-cat="all">
+          <span>全部</span>
+          <span class="tab-count tabular-nums" data-count-for="all">25</span>
+        </button>
+        <button type="button" class="cat-tab" role="tab" aria-selected="false" data-cat="pet">
+          <span>桌面伴侣</span>
+          <span class="tab-count tabular-nums" data-count-for="pet">1</span>
+        </button>
+        <button type="button" class="cat-tab" role="tab" aria-selected="false" data-cat="web">
+          <span>互动网页</span>
+          <span class="tab-count tabular-nums" data-count-for="web">9</span>
+        </button>
+        <button type="button" class="cat-tab" role="tab" aria-selected="false" data-cat="video">
+          <span>跨年视频</span>
+          <span class="tab-count tabular-nums" data-count-for="video">4</span>
+        </button>
+        <button type="button" class="cat-tab" role="tab" aria-selected="false" data-cat="gallery">
+          <span>原画画廊</span>
+          <span class="tab-count tabular-nums" data-count-for="gallery">11</span>
+        </button>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <line x1="20" y1="20" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="搜索作品、标签或原画… (/)"
+          autocomplete="off"
+          aria-label="搜索作品或原画"
+        >
+        <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" aria-label="清空搜索">×</button>
+      </div>
+    </nav>
+
+    <!-- Main Works Section -->
+    <main class="hub-main">
+      <section id="worksSection" class="content-section" aria-label="精选作品展柜">
+        <div class="section-heading">
+          <h2>
+            <span class="star-glyph" aria-hidden="true">✦</span>
+            <span id="worksSectionTitle">星轨展柜</span>
+          </h2>
+          <span id="worksResultHint" class="section-hint">点击卡片即可试玩、播放或启动本地伴侣</span>
+        </div>
+        <div id="worksGrid" class="works-grid"></div>
+      </section>
+
+      <!-- Curated Artwork Gallery Section -->
+      <section id="gallerySection" class="content-section" aria-label="奥黛丽原画画廊">
+        <div class="section-heading">
+          <h2>
+            <span class="star-glyph" aria-hidden="true">✦</span>
+            <span>原画画廊 · 设定与立绘典藏</span>
+          </h2>
+          <span class="section-hint">轻点任意画作进入高清灯箱 · 支持 ← / → 翻页与 ESC 退出</span>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="empty-state glass-panel hidden">
+        <div class="empty-star" aria-hidden="true">✦</div>
+        <h3>这片星域暂时没有找到匹配的作品喵</h3>
+        <p>试试换个关键词，或者回到「全部」展柜继续漫游吧～</p>
+        <button id="resetFilterBtn" class="btn-primary" type="button">重置筛选</button>
+      </div>
+    </main>
+
+    <!-- Elegant Footer -->
+    <footer class="hub-footer glass-panel">
+      <div class="footer-brand">
+        <span class="star-glyph" aria-hidden="true">✦</span>
+        <span><strong>奥黛丽 · 冬夜天文台总大厅</strong> · 形态 B（本地全能启动器 + GitHub Pages 展厅双模）</span>
+      </div>
+      <div class="footer-links">
+        <button id="footerGuideBtn" class="footer-link-btn" type="button">本地启动与部署说明</button>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a id="footerRepoLink" href="https://github.com/kleinmoretti1782-byte/audrey-observatory-hub" target="_blank" rel="noopener">GitHub 仓库</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a id="footerReleaseLink" href="https://github.com/kleinmoretti1782-byte/audrey-observatory-hub/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases 媒体包</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>MIT License</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Built-in Popup Video Player Modal -->
+  <div id="videoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="modal-dialog video-dialog glass-panel">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 id="videoModalTitle">视频放映厅</h3>
+          <span id="videoSourceBadge" class="source-pill">展厅内置</span>
+        </div>
+        <button id="closeVideoModalBtn" class="modal-close-btn" type="button" aria-label="关闭视频播放器">×</button>
+      </div>
+      <div id="videoFrameWrap" class="video-frame-wrap">
+        <video id="modalVideoEl" controls playsinline preload="metadata"></video>
+      </div>
+      <div class="modal-footer-bar">
+        <p id="videoModalDesc" class="modal-desc"></p>
+        <div class="modal-actions">
+          <a id="videoDownloadLink" class="btn-secondary" href="#" target="_blank" rel="noopener" download>下载 / 原片直链</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Artwork Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="modal-dialog lightbox-dialog glass-panel">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 id="lightboxTitle">原画预览</h3>
+          <span id="lightboxCounter" class="source-pill tabular-nums">1 / 11</span>
+        </div>
+        <button id="closeLightboxBtn" class="modal-close-btn" type="button" aria-label="关闭灯箱">×</button>
+      </div>
+      <div class="lightbox-stage">
+        <button id="lightboxPrevBtn" class="lightbox-nav prev" type="button" aria-label="上一张原画">‹</button>
+        <img id="lightboxImg" src="" alt="原画大图">
+        <button id="lightboxNextBtn" class="lightbox-nav next" type="button" aria-label="下一张原画">›</button>
+      </div>
+      <div class="modal-footer-bar">
+        <div>
+          <div id="lightboxSubtitle" class="lightbox-sub"></div>
+          <p id="lightboxCaption" class="modal-desc"></p>
+        </div>
+        <div class="modal-actions">
+          <a id="lightboxDownloadLink" class="btn-secondary" href="#" download>保存原画 JPG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Launch Guide Modal -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-dialog guide-dialog glass-panel">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 id="guideModalTitle">冬夜天文台 · 本地全能模式与桌宠指南</h3>
+        </div>
+        <button id="closeGuideBtn" class="modal-close-btn" type="button" aria-label="关闭指南">×</button>
+      </div>
+      <div class="guide-body">
+        <div class="guide-card">
+          <h4>1. 本地一键启动「天文台总大厅」（形态 B 完整功能）</h4>
+          <p>下载或克隆本仓库后，直接双击根目录的 <code>启动天文台总大厅.bat</code>，或在终端运行：</p>
+          <div class="code-row">
+            <code>python server.py --port 8780</code>
+            <button type="button" class="copy-btn" data-copy="python server.py --port 8780">复制</button>
+          </div>
+          <p class="guide-note">本地桥接仅绑定 <code>127.0.0.1</code>，支持桌宠实时脱敏状态展示、一键唤醒桌宠、打开作品文件夹与本地大视频流式播放。</p>
+        </div>
+        <div class="guide-card">
+          <h4>2. 运行「奥黛丽桌宠 v5.1」桌面伴侣</h4>
+          <p>从 GitHub Releases 下载并解压 <code>audrey_pet_v5_share.zip</code>，进入目录双击 <code>启动奥黛丽桌宠.bat</code> 或运行：</p>
+          <div class="code-row">
+            <code>python audrey_desktop_pet_v5.py</code>
+            <button type="button" class="copy-btn" data-copy="python audrey_desktop_pet_v5.py">复制</button>
+          </div>
+          <p class="guide-note">依赖极简：Python 3.9+ 与 Pillow（<code>pip install pillow</code>）；AI 对话密钥仅保存在本地，不随仓库上传。</p>
+        </div>
+        <div class="guide-card">
+          <h4>3. GitHub Pages 在线纯静态展厅</h4>
+          <p>本页面零构建依赖，推送至 GitHub 并开启 Pages 后即可在线访问；无本地桥接时会自动隐藏本地限定操作并切换至 Releases 下载，绝不报错。</p>
+        </div>
+      </div>
+      <div class="modal-footer-bar">
+        <span class="modal-desc">所有私人配置与待办原文均被 <code>.gitignore</code> 与后端脱敏层严格保护。</span>
+        <div class="modal-actions">
+          <a id="guideReleaseBtn" class="btn-primary" href="https://github.com/kleinmoretti1782-byte/audrey-observatory-hub/releases/tag/v1.0.0" target="_blank" rel="noopener">前往 GitHub Releases</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

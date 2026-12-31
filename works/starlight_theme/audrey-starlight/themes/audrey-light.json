@@ -1,0 +1,53 @@
+{
+  "id": "audrey-light",
+  "label": "Audrey Starlight",
+  "mode": "light",
+  "seeds": {
+    "background": "#f6f7fc",
+    "foreground": "#1e2440",
+    "primary": "#6d4aff",
+    "primaryForeground": "#ffffff",
+    "codeForeground": "#4338ca",
+    "sidebar": "#eef0fa",
+    "card": "#ffffff",
+    "homeGlow": "#8b5cf624",
+    "border": "#6d4aff24",
+    "cardBorder": "#6366f122",
+    "link": "#2563eb",
+    "success": "#15803d",
+    "warning": "#b45309",
+    "error": "#be123c"
+  },
+  "syntax": {
+    "comment": "#667096",
+    "punctuation": "#4b5578",
+    "property": "#0369a1",
+    "deleted": "#be123c",
+    "inserted": "#15803d",
+    "tag": "#be185d",
+    "constant": "#b45309",
+    "number": "#a16207",
+    "string": "#047857",
+    "attrName": "#6d28d9",
+    "builtin": "#0e7490",
+    "operator": "#9333ea",
+    "variable": "#1e2440",
+    "attrValue": "#047857",
+    "keyword": "#7c3aed",
+    "function": "#1d4ed8",
+    "className": "#b45309",
+    "regex": "#be123c"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/audrey-home-light.webp",
+      "rendering": "auto",
+      "opacity": 0.78
+    },
+    "chat": {
+      "src": "assets/audrey-home-light.jpg",
+      "rendering": "auto",
+      "opacity": 0.09
+    }
+  }
+}

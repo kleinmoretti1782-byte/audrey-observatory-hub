@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b1a">
+  <meta name="description" content="和奥黛丽一起在午夜星海阳台点放立体声物理烟花，倒数迎接 2027 零点盛典，制作并保存专属 2027 烫金新年许愿卡。">
+  <meta property="og:title" content="奥黛丽 · 2027 跨年互动烟花">
+  <meta property="og:description" content="点开星海阳台，和奥黛丽一起放烟花、听八音盒、倒数迎接 2027 新年零点盛典！">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1330'/%3E%3Cpath d='M32 8 L37.5 26.5 L56 32 L37.5 37.5 L32 56 L26.5 37.5 L8 32 L26.5 26.5 Z' fill='%23ffe28a'/%3E%3C/svg%3E">
+  <title>奥黛丽 · 2027 跨年互动烟花</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 主视觉舞台（含微震屏安全留边） -->
+    <div id="stage" class="stage" aria-label="2027 跨年互动烟花舞台">
+      <img
+        id="backdrop-img"
+        class="backdrop-img"
+        src="assets/balcony.jpg"
+        alt="在星空阳台等待 2027 新年的奥黛丽"
+        draggable="false"
+      >
+      <div class="stage-vignette" aria-hidden="true"></div>
+      <canvas id="fx-canvas" class="fx-canvas"></canvas>
+      <div id="flash-overlay" class="flash-overlay" aria-hidden="true"></div>
+    </div>
+
+    <!-- 顶部精简鎏金玻璃控制栏 -->
+    <header id="top-bar" class="top-bar hud-element" role="toolbar" aria-label="跨年烟花控制栏">
+      <div class="brand-chip" title="奥黛丽 · 2027 跨年互动烟花">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span class="brand-name">奥黛丽 · 2027</span>
+      </div>
+
+      <div class="toolbar-divider" aria-hidden="true"></div>
+
+      <div class="toolbar-actions">
+        <button id="btn-auto" class="ctrl-btn is-active" type="button" title="自动烟花秀开关">
+          <svg class="ctrl-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2l1.6 5.4L19 9l-5.4 1.6L12 16l-1.6-5.4L5 9l5.4-1.6L12 2zm6.5 12l.9 2.6L22 17.5l-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6zM5.5 14l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1z"/>
+          </svg>
+          <span>自动放烟花</span>
+        </button>
+
+        <button id="btn-rehearsal" class="ctrl-btn ctrl-btn-gold" type="button" title="一键模拟最后 10 秒倒计时 (快捷键 R)">
+          <svg class="ctrl-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5V2L7 6l5 4V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8zm-.8 4.5v4.3l3.4 2 .8-1.3-2.7-1.6V9.5h-1.5z"/>
+          </svg>
+          <span>彩排 10 秒</span>
+        </button>
+
+        <button id="btn-wish" class="ctrl-btn" type="button" title="制作并导出 2027 新年许愿卡">
+          <svg class="ctrl-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm2 0v14h12V5H6zm6 2.5l1.1 2.6 2.9.3-2.2 1.9.7 2.8L12 13.6 9.5 15.1l.7-2.8-2.2-1.9 2.9-.3L12 7.5zM8 16.5h8V18H8v-1.5z"/>
+          </svg>
+          <span>许愿卡</span>
+        </button>
+
+        <button id="btn-share" class="ctrl-btn" type="button" title="定制专属祝福并发给朋友">
+          <svg class="ctrl-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A3 3 0 1 0 8.04 14.2l7.05 4.11c-.05.21-.09.43-.09.69a3 3 0 1 0 3-2.92z"/>
+          </svg>
+          <span>发给朋友</span>
+        </button>
+
+        <button id="btn-music" class="ctrl-btn is-active" type="button" title="五声八音盒与温暖弦乐背景音乐">
+          <svg class="ctrl-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6zm-2 16a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+          </svg>
+          <span>音乐</span>
+        </button>
+
+        <button id="btn-sfx" class="ctrl-btn is-active" type="button" title="立体声烟花与倒计时音效 (静音快捷键 M)">
+          <svg class="ctrl-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+          <span>音效</span>
+        </button>
+
+        <button id="btn-fullscreen" class="ctrl-btn" type="button" title="切换全屏沉浸模式 (快捷键 F)">
+          <svg class="ctrl-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+          </svg>
+          <span>全屏</span>
+        </button>
+
+        <button id="btn-pure" class="ctrl-btn" type="button" title="纯享模式：隐藏界面 (快捷键 H)">
+          <svg class="ctrl-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7A2.5 2.5 0 1 0 12 14.5 2.5 2.5 0 0 0 12 9.5z"/>
+          </svg>
+          <span>纯享</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 专属跨年邀请寄语笺（有链接参数或定制署名时浮现） -->
+    <aside id="invite-banner" class="invite-banner hud-element" aria-live="polite" hidden>
+      <div class="invite-banner-head">
+        <span id="invite-banner-title" class="invite-banner-title">✦ 2027 跨年星光邀请</span>
+        <button id="btn-close-invite" class="invite-close-btn" type="button" aria-label="收起寄语笺">✕</button>
+      </div>
+      <p id="invite-banner-msg" class="invite-banner-msg"></p>
+    </aside>
+
+    <!-- 纯享模式恢复小浮标 -->
+    <button id="btn-restore-hud" class="restore-hud-pill" type="button" title="按 H 或点击恢复界面">
+      <span>✦ 恢复界面</span>
+    </button>
+
+    <!-- 最后 10 秒脉冲大数字 -->
+    <div id="final-countdown-stage" class="final-countdown-stage" aria-live="assertive" aria-hidden="true">
+      <div class="final-countdown-ring"></div>
+      <div id="final-countdown-number" class="final-countdown-number">10</div>
+      <div id="final-countdown-caption" class="final-countdown-caption">✦ 准备好和奥黛丽一起迎接 2027 了吗 ✦</div>
+    </div>
+
+    <!-- 零点盛典弹跳祝福横幅 -->
+    <section id="celebration-banner" class="celebration-banner hud-element" aria-live="polite" hidden>
+      <div class="celebration-badge">✦ HAPPY NEW YEAR 2027 ✦</div>
+      <h1 class="celebration-title">2027 新年快乐！</h1>
+      <p class="celebration-message">“新年快乐！2027 也要一直和奥黛丽一起看星星喵！”</p>
+      <p id="celebration-invite-note" class="celebration-invite-note" hidden></p>
+      <div class="celebration-actions">
+        <button id="btn-encore" class="banner-btn banner-btn-gold" type="button">✦ 再来一波盛典齐射</button>
+        <button id="btn-banner-wish" class="banner-btn" type="button">写 2027 许愿卡</button>
+        <button id="btn-banner-share" class="banner-btn" type="button">送祝福给朋友</button>
+        <button id="btn-return-countdown" class="banner-btn banner-btn-ghost" type="button" hidden>回到真实倒计时</button>
+      </div>
+    </section>
+
+    <!-- 底部鎏金玻璃态 2027 倒计时 HUD -->
+    <section id="countdown-hud" class="countdown-hud hud-element" aria-label="2027 跨年倒计时">
+      <div class="hud-header">
+        <span class="hud-sparkle" aria-hidden="true">✦</span>
+        <span id="hud-subtitle" class="hud-subtitle">距离 2027 年还有</span>
+        <span id="rehearsal-badge" class="rehearsal-badge" hidden>彩排模拟中</span>
+        <button id="btn-exit-rehearsal" class="mini-link-btn" type="button" hidden>返回实时</button>
+      </div>
+
+      <div class="countdown-grid" role="timer" aria-live="off">
+        <div class="time-tile">
+          <span id="cd-days" class="time-value">00</span>
+          <span class="time-unit">天</span>
+        </div>
+        <span class="time-sep" aria-hidden="true">:</span>
+        <div class="time-tile">
+          <span id="cd-hours" class="time-value">00</span>
+          <span class="time-unit">时</span>
+        </div>
+        <span class="time-sep" aria-hidden="true">:</span>
+        <div class="time-tile">
+          <span id="cd-minutes" class="time-value">00</span>
+          <span class="time-unit">分</span>
+        </div>
+        <span class="time-sep" aria-hidden="true">:</span>
+        <div class="time-tile">
+          <span id="cd-seconds" class="time-value">00</span>
+          <span class="time-unit">秒</span>
+        </div>
+      </div>
+
+      <div class="hud-footer">
+        <span class="hint-desktop">单击点放 · 拖拽连发 · 双击三连 · <kbd>Space</kbd> 齐射 · <kbd>H</kbd> 纯享 · <kbd>R</kbd> 彩排</span>
+        <span class="hint-touch">轻点夜空放烟花 · 滑动连发 · 双击三连齐射</span>
+        <span id="audio-unlock-hint" class="audio-unlock-hint">· 点击夜空解锁立体声</span>
+      </div>
+    </section>
+
+    <!-- 2027 新年许愿卡弹窗 -->
+    <div id="wish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title" hidden>
+      <div class="wish-dialog">
+        <div class="wish-dialog-header">
+          <div>
+            <div class="wish-kicker">✦ AUDREY STARLIGHT KEEPSAKE ✦</div>
+            <h2 id="wish-modal-title" class="wish-dialog-title">2027 新年许愿卡</h2>
+          </div>
+          <button id="btn-close-wish" class="icon-close-btn" type="button" aria-label="关闭许愿卡弹窗">✕</button>
+        </div>
+
+        <div class="wish-dialog-body">
+          <!-- 左侧实时高清预览 -->
+          <div class="wish-preview-pane">
+            <div id="wish-preview-frame" class="wish-preview-frame is-landscape">
+              <canvas id="wish-preview-canvas" width="1280" height="720"></canvas>
+            </div>
+            <div class="wish-preview-bar">
+              <div class="orientation-group" role="radiogroup" aria-label="许愿卡画幅">
+                <button id="btn-orient-landscape" class="seg-btn is-active" type="button" data-orient="landscape">横版 1280×720</button>
+                <button id="btn-orient-portrait" class="seg-btn" type="button" data-orient="portrait">竖版 900×1200</button>
+              </div>
+              <button id="btn-recapture" class="subtle-btn" type="button" title="重新截取此刻夜空的烟花瞬间">✦ 重捕此刻烟花</button>
+            </div>
+          </div>
+
+          <!-- 右侧文案输入 -->
+          <div class="wish-form-pane">
+            <label class="field-group">
+              <span class="field-label">昵称 / 署名</span>
+              <input
+                id="wish-author"
+                class="glass-input"
+                type="text"
+                maxlength="20"
+                value="星轨旅人"
+                placeholder="写下你的名字或昵称..."
+              >
+            </label>
+
+            <label class="field-group">
+              <span class="field-label">2027 新年心愿 <small id="wish-char-count">0 / 90</small></span>
+              <textarea
+                id="wish-text"
+                class="glass-textarea"
+                rows="4"
+                maxlength="90"
+                placeholder="写下 2027 年最想实现的心愿吧喵~"
+              >愿 2027 年的每个夜晚都有温柔星光相伴，所念皆如愿，继续和奥黛丽一起看满天烟花！</textarea>
+            </label>
+
+            <div class="preset-row" aria-label="灵感心愿模板">
+              <span class="preset-label">灵感一键填：</span>
+              <button class="preset-chip" type="button" data-target="wish" data-text="愿 2027 年的每个夜晚都有温柔星光相伴，所念皆如愿，继续和奥黛丽一起看满天烟花！">星光相伴</button>
+              <button class="preset-chip" type="button" data-target="wish" data-text="2027 平安喜乐、灵感爆棚、好运连连，把所有闪闪发光的梦想都一一实现喵！">好运暴涨</button>
+              <button class="preset-chip" type="button" data-target="wish" data-text="跨越 2026 的晚风，奔赴 2027 的星海。愿新的一年温柔热烈、万事胜意、岁岁常欢愉。">奔赴星海</button>
+            </div>
+
+            <div id="wish-file-notice" class="wish-notice" hidden>
+              检测到当前以分散本地文件（<code>file://</code>）直接打开喵~ 浏览器安全策略会阻止直接导出图片。建议使用「单文件分享版 HTML」或双击 <strong>启动跨年烟花.bat</strong> 打开，即可一键导出高清 PNG 许愿卡！
+            </div>
+
+            <div class="wish-submit-row">
+              <button id="btn-download-wish" class="primary-gold-btn" type="button">
+                <span>✦ 保存高清 PNG 许愿卡</span>
+              </button>
+              <button id="btn-mobile-save-wish" class="secondary-glass-btn" type="button">
+                <span>生成高清大图（手机 / 微信长按保存）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 手机/微信长按保存高清图浮层 -->
+    <div id="wish-export-sheet" class="modal-backdrop export-sheet-backdrop" role="dialog" aria-modal="true" aria-label="长按保存高清许愿卡" hidden>
+      <div class="export-sheet-card">
+        <div class="export-sheet-tip">✦ 手机 / 微信请长按下方高清图片 → 选择「保存到相册」或「转发给朋友」</div>
+        <div class="export-sheet-img-wrap">
+          <img id="wish-export-img" class="export-sheet-img" alt="2027 新年高清许愿卡">
+        </div>
+        <div class="export-sheet-actions">
+          <button id="btn-sheet-direct-dl" class="banner-btn banner-btn-gold" type="button">直接下载 PNG</button>
+          <button id="btn-close-export-sheet" class="banner-btn" type="button">返回编辑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 定制祝福并发给朋友弹窗 -->
+    <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" hidden>
+      <div class="share-dialog">
+        <div class="wish-dialog-header">
+          <div>
+            <div class="wish-kicker">✦ INVITE &amp; SHARE 2027 ✦</div>
+            <h2 id="share-modal-title" class="wish-dialog-title">定制祝福 · 发给朋友一起跨年</h2>
+          </div>
+          <button id="btn-close-share" class="icon-close-btn" type="button" aria-label="关闭分享弹窗">✕</button>
+        </div>
+
+        <p class="share-lead">填上你的署名和想对 TA 说的新年祝福，对方点开页面就能收到这份专属星光邀请笺，并在零点盛典看到你的特别寄语喵~</p>
+
+        <div class="share-form-grid">
+          <label class="field-group">
+            <span class="field-label">你的署名（选填）</span>
+            <input id="share-from" class="glass-input" type="text" maxlength="20" placeholder="例如：小星、你的昵称">
+          </label>
+          <label class="field-group">
+            <span class="field-label">送给谁（选填）</span>
+            <input id="share-to" class="glass-input" type="text" maxlength="20" placeholder="留空则适合群发给所有朋友">
+          </label>
+        </div>
+
+        <label class="field-group share-msg-field">
+          <span class="field-label">想对 TA 说的新年祝福（选填）<small id="share-char-count">0 / 80</small></span>
+          <textarea id="share-msg" class="glass-textarea share-textarea" rows="3" maxlength="80" placeholder="例如：新的一年愿你万事胜意，我们一起在星空下放烟花迎接 2027！"></textarea>
+        </label>
+
+        <div class="preset-row" aria-label="祝福短句模板">
+          <span class="preset-label">一键填入：</span>
+          <button class="preset-chip" type="button" data-target="share" data-text="新的一年愿你万事胜意，快来点亮满天烟花，一起倒数迎接 2027！">跨年邀约</button>
+          <button class="preset-chip" type="button" data-target="share" data-text="谢谢你 2026 的陪伴，2027 也要继续开心、平安、闪闪发光呀！">感谢陪伴</button>
+          <button class="preset-chip" type="button" data-target="share" data-text="送你一整片 2027 的星海与烟花，所求皆如愿，所行化坦途！">星海礼盒</button>
+        </div>
+
+        <!-- 在线网址模式预览框 -->
+        <div id="share-url-box" class="share-url-box" hidden>
+          <span class="field-label">专属邀请链接</span>
+          <input id="share-url-preview" class="glass-input share-url-input" type="text" readonly>
+        </div>
+
+        <!-- 离线单文件模式说明 -->
+        <div id="share-offline-box" class="wish-notice share-offline-notice" hidden>
+          当前为离线单文件版本喵~ 你可以点击下方按钮直接导出「已写入你专属祝福的新单文件 HTML」，发给微信/QQ 好友双击即可直接看到你的祝福！
+        </div>
+
+        <div class="share-actions-row">
+          <button id="btn-copy-share-link" class="primary-gold-btn" type="button">✦ 复制专属邀请链接</button>
+          <button id="btn-export-offline-html" class="primary-gold-btn" type="button" hidden>✦ 导出带我祝福的离线分享 HTML</button>
+          <div class="share-sub-actions">
+            <button id="btn-copy-share-text" class="secondary-glass-btn" type="button">复制完整邀请文案</button>
+            <button id="btn-preview-invite" class="secondary-glass-btn" type="button">预览对方看到的效果</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 轻量星光 Toast 提示 -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </div>
+
+  <!-- 离线单文件分享专属邀请注入点（无定制时为 null） -->
+  <script id="audrey-share-config">window.__AUDREY_INVITE__ = null;</script>
+  <script src="audio.js"></script>
+  <script src="fireworks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

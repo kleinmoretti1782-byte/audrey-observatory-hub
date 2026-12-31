@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星轨筑音师 · Orbital Synth</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    input[type="range"] { cursor: pointer; }
+    .track-pulse {
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="space-y-0.5 min-w-0">
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">
+            星轨筑音师 · Orbital Synth
+          </h1>
+          <span id="liveNoteBadge"
+            class="px-2 py-0.5 rounded-full text-xs font-mono tabular-nums bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            等待启动
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          每条轨道以精确整数倍频率公转，经过正上方光束线即实时合成对应乐音；可直接拖拽行星改变相位。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="playBtn" type="button"
+          class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 active:scale-95 transition cursor-pointer">
+          ▶ 开始演奏
+        </button>
+        <button id="randomBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:opacity-85 active:scale-95 transition cursor-pointer">
+          随机谱曲
+        </button>
+        <button id="resetPhaseBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:opacity-85 active:scale-95 transition cursor-pointer">
+          相位对齐
+        </button>
+      </div>
+    </header>
+
+    <!-- Presets Strip -->
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="text-[var(--muted-foreground)] mr-1">曲风预设:</span>
+      <button data-preset="winter" type="button"
+        class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+        冬夜星空
+      </button>
+      <button data-preset="musicbox" type="button"
+        class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+        治愈八音盒
+      </button>
+      <button data-preset="cyber" type="button"
+        class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+        深空复节奏
+      </button>
+      <button data-preset="minimal" type="button"
+        class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-85 transition cursor-pointer">
+        极简脉冲
+      </button>
+      <button data-preset="clear" type="button"
+        class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:opacity-85 transition cursor-pointer">
+        全部静音
+      </button>
+    </div>
+
+    <!-- Main Studio Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Observatory Stage -->
+      <section class="lg:col-span-7 xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden flex flex-col">
+        <div class="relative w-full">
+          <canvas id="stage" class="block w-full touch-none select-none cursor-pointer" style="height: 430px;"
+            aria-label="星轨复节奏演奏舞台"></canvas>
+          <div id="overlayPrompt"
+            class="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-slate-300/90">
+            <span class="px-2 py-0.5 rounded bg-black/45 backdrop-blur-sm">点击任意轨道开关 · 拖拽行星改变触发时机</span>
+            <span id="cycleReadout" class="font-mono tabular-nums px-2 py-0.5 rounded bg-black/45 backdrop-blur-sm">周期 1.00</span>
+          </div>
+        </div>
+        <!-- Real-time FFT Waveform Visualizer -->
+        <div class="border-t border-[var(--border)] px-3 py-2 flex items-center gap-3">
+          <span class="text-xs text-[var(--muted-foreground)] shrink-0">实时波形</span>
+          <canvas id="scope" class="block w-full rounded" style="height: 44px;" aria-label="实时音频波形"></canvas>
+        </div>
+      </section>
+
+      <!-- Control Sidebar -->
+      <aside class="lg:col-span-5 xl:col-span-4 space-y-4">
+        <!-- Global Synth Params -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-3">
+          <h2 class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">合成器参数</h2>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <label for="scaleSelect" class="text-[var(--foreground)]">音阶调式</label>
+              <span id="scaleHint" class="text-[var(--muted-foreground)]">明亮温暖</span>
+            </div>
+            <select id="scaleSelect"
+              class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              <option value="winterMajor">冬夜大调五声 (C Major Pent.)</option>
+              <option value="dreamMaj7">梦境小七和弦 (Dm9 / Fmaj7)</option>
+              <option value="oriental">东方宫商角徵羽 (D Pent.)</option>
+              <option value="cyberMinor">星际霓虹小调 (C Minor Pent.)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="bpmSlider" class="text-[var(--foreground)]">基础速度 (BPM)</label>
+                <span id="bpmVal" class="font-mono tabular-nums text-[var(--muted-foreground)]">68</span>
+              </div>
+              <input id="bpmSlider" type="range" min="36" max="140" value="68"
+                class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="echoSlider" class="text-[var(--foreground)]">磁带回声空间</label>
+                <span id="echoVal" class="font-mono tabular-nums text-[var(--muted-foreground)]">42%</span>
+              </div>
+              <input id="echoSlider" type="range" min="0" max="80" value="42"
+                class="w-full accent-[var(--primary)]" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <label for="volSlider" class="text-[var(--foreground)]">主音量</label>
+                <span id="volVal" class="font-mono tabular-nums text-[var(--muted-foreground)]">75%</span>
+              </div>
+              <input id="volSlider" type="range" min="0" max="100" value="75"
+                class="w-full accent-[var(--primary)]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Orbital Tracks -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">8 条行星音轨</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">内圈高音 · 外圈低音</span>
+          </div>
+          <div id="trackList" class="space-y-1.5"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const ctx = stage.getContext('2d');
+      const scope = document.getElementById('scope');
+      const sctx = scope.getContext('2d');
+      const playBtn = document.getElementById('playBtn');
+      const randomBtn = document.getElementById('randomBtn');
+      const resetPhaseBtn = document.getElementById('resetPhaseBtn');
+      const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+      const scaleSelect = document.getElementById('scaleSelect');
+      const scaleHint = document.getElementById('scaleHint');
+      const bpmSlider = document.getElementById('bpmSlider');
+      const bpmVal = document.getElementById('bpmVal');
+      const echoSlider = document.getElementById('echoSlider');
+      const echoVal = document.getElementById('echoVal');
+      const volSlider = document.getElementById('volSlider');
+      const volVal = document.getElementById('volVal');
+      const trackListEl = document.getElementById('trackList');
+      const liveNoteBadge = document.getElementById('liveNoteBadge');
+      const cycleReadout = document.getElementById('cycleReadout');
+
+      // Musical scales (sorted low to high: outer -> inner orbit)
+      const SCALES = {
+        winterMajor: {
+          hint: '明亮温暖',
+          notes: [
+            { name: 'C3', freq: 130.81 },
+            { name: 'G3', freq: 196.00 },
+            { name: 'C4', freq: 261.63 },
+            { name: 'D4', freq: 293.66 },
+            { name: 'E4', freq: 329.63 },
+            { name: 'G4', freq: 392.00 },
+            { name: 'A4', freq: 440.00 },
+            { name: 'C5', freq: 523.25 }
+          ]
+        },
+        dreamMaj7: {
+          hint: '柔和梦幻',
+          notes: [
+            { name: 'D3', freq: 146.83 },
+            { name: 'A3', freq: 220.00 },
+            { name: 'C4', freq: 261.63 },
+            { name: 'E4', freq: 329.63 },
+            { name: 'F4', freq: 349.23 },
+            { name: 'G4', freq: 392.00 },
+            { name: 'A4', freq: 440.00 },
+            { name: 'C5', freq: 523.25 }
+          ]
+        },
+        oriental: {
+          hint: '空灵国风',
+          notes: [
+            { name: 'D3', freq: 146.83 },
+            { name: 'A3', freq: 220.00 },
+            { name: 'B3', freq: 246.94 },
+            { name: 'D4', freq: 293.66 },
+            { name: 'E4', freq: 329.63 },
+            { name: 'F#4', freq: 369.99 },
+            { name: 'A4', freq: 440.00 },
+            { name: 'B4', freq: 493.88 }
+          ]
+        },
+        cyberMinor: {
+          hint: '冷峻科幻',
+          notes: [
+            { name: 'C3', freq: 130.81 },
+            { name: 'G3', freq: 196.00 },
+            { name: 'Bb3', freq: 233.08 },
+            { name: 'C4', freq: 261.63 },
+            { name: 'Eb4', freq: 311.13 },
+            { name: 'F4', freq: 349.23 },
+            { name: 'G4', freq: 392.00 },
+            { name: 'Bb4', freq: 466.16 }
+          ]
+        }
+      };
+
+      const TIMBRES = [
+        { id: 'bell', label: '钟琴' },
+        { id: 'keys', label: '琴键' },
+        { id: 'pluck', label: '拨弦' },
+        { id: 'bass', label: '低音' }
+      ];
+
+      const TRACK_COLORS = [
+        '#60a5fa', // outer 0 - deep sky blue
+        '#38bdf8', // 1 - cyan
+        '#34d399', // 2 - emerald
+        '#a3e635', // 3 - lime
+        '#facc15', // 4 - gold
+        '#fb923c', // 5 - amber
+        '#f472b6', // 6 - rose
+        '#c084fc'  // inner 7 - violet
+      ];
+
+      // 8 tracks (0 = outermost/lowest, 7 = innermost/highest)
+      const tracks = Array.from({ length: 8 }, (_, i) => ({
+        index: i,
+        active: true,
+        ratio: i + 1,
+        phase: 0,
+        timbre: i < 2 ? 'bass' : i < 5 ? 'keys' : 'bell',
+        flash: 0,
+        color: TRACK_COLORS[i],
+        lastTriggeredAt: 0
+      }));
+
+      const PRESETS = {
+        winter: {
+          scale: 'winterMajor', bpm: 68, echo: 42,
+          rows: [
+            { active: true, ratio: 1, phase: 0, timbre: 'bass' },
+            { active: true, ratio: 2, phase: 0.5, timbre: 'bass' },
+            { active: true, ratio: 3, phase: 0, timbre: 'keys' },
+            { active: true, ratio: 4, phase: 0.25, timbre: 'pluck' },
+            { active: true, ratio: 5, phase: 0, timbre: 'bell' },
+            { active: false, ratio: 6, phase: 0.33, timbre: 'pluck' },
+            { active: true, ratio: 7, phase: 0, timbre: 'bell' },
+            { active: true, ratio: 8, phase: 0.125, timbre: 'bell' }
+          ]
+        },
+        musicbox: {
+          scale: 'dreamMaj7', bpm: 56, echo: 58,
+          rows: [
+            { active: true, ratio: 1, phase: 0, timbre: 'keys' },
+            { active: true, ratio: 2, phase: 0, timbre: 'keys' },
+            { active: true, ratio: 3, phase: 0.16, timbre: 'bell' },
+            { active: true, ratio: 4, phase: 0, timbre: 'bell' },
+            { active: true, ratio: 5, phase: 0.4, timbre: 'bell' },
+            { active: true, ratio: 6, phase: 0.1, timbre: 'bell' },
+            { active: true, ratio: 7, phase: 0.65, timbre: 'bell' },
+            { active: true, ratio: 9, phase: 0, timbre: 'bell' }
+          ]
+        },
+        cyber: {
+          scale: 'cyberMinor', bpm: 86, echo: 36,
+          rows: [
+            { active: true, ratio: 2, phase: 0, timbre: 'bass' },
+            { active: true, ratio: 3, phase: 0.33, timbre: 'bass' },
+            { active: true, ratio: 4, phase: 0.5, timbre: 'pluck' },
+            { active: true, ratio: 5, phase: 0, timbre: 'pluck' },
+            { active: true, ratio: 6, phase: 0.25, timbre: 'pluck' },
+            { active: true, ratio: 8, phase: 0.125, timbre: 'keys' },
+            { active: true, ratio: 9, phase: 0, timbre: 'bell' },
+            { active: true, ratio: 10, phase: 0.5, timbre: 'bell' }
+          ]
+        },
+        minimal: {
+          scale: 'oriental', bpm: 60, echo: 55,
+          rows: [
+            { active: true, ratio: 1, phase: 0, timbre: 'bass' },
+            { active: false, ratio: 2, phase: 0, timbre: 'keys' },
+            { active: true, ratio: 2, phase: 0.5, timbre: 'keys' },
+            { active: false, ratio: 3, phase: 0, timbre: 'pluck' },
+            { active: true, ratio: 3, phase: 0, timbre: 'bell' },
+            { active: false, ratio: 4, phase: 0, timbre: 'pluck' },
+            { active: true, ratio: 5, phase: 0, timbre: 'bell' },
+            { active: false, ratio: 6, phase: 0, timbre: 'bell' }
+          ]
+        },
+        clear: {
+          rows: tracks.map((_, i) => ({ active: false, ratio: i + 1, phase: 0, timbre: tracks[i].timbre }))
+        }
+      };
+
+      // State
+      let playing = false;
+      let cycleTime = 0; // in base cycles
+      let bpm = 68;
+      let echoMix = 0.42;
+      let masterVol = 0.75;
+      let currentScaleKey = 'winterMajor';
+      let lastFrame = performance.now();
+      let draggingTrack = -1;
+      let ripples = [];
+      let constArcs = [];
+      let recentNotes = [];
+      let bgStars = [];
+      let width = 600, height = 430, dpr = 1;
+      let sw = 400, sh = 44;
+
+      // Web Audio Graph
+      let audioCtx = null;
+      let masterGain = null;
+      let dryGain = null;
+      let wetGain = null;
+      let analyser = null;
+      let timeDomainData = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.knee.value = 18;
+          comp.ratio.value = 5;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = masterVol * 0.65;
+
+          dryGain = audioCtx.createGain();
+          dryGain.gain.value = 1;
+
+          wetGain = audioCtx.createGain();
+          wetGain.gain.value = echoMix;
+
+          const delay = audioCtx.createDelay(1.2);
+          delay.delayTime.value = 0.34;
+          const feedback = audioCtx.createGain();
+          feedback.gain.value = 0.44;
+          const lp = audioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 2100;
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          timeDomainData = new Uint8Array(analyser.frequencyBinCount);
+
+          // Route: source -> dry/delay -> comp -> master -> analyser -> speakers
+          dryGain.connect(comp);
+          wetGain.connect(delay);
+          delay.connect(lp);
+          lp.connect(feedback);
+          feedback.connect(delay);
+          lp.connect(comp);
+          comp.connect(masterGain);
+          masterGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playVoice(freq, timbre) {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+
+        const out = audioCtx.createGain();
+        out.connect(dryGain);
+        out.connect(wetGain);
+
+        if (timbre === 'bell') {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const g2 = audioCtx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2.002, now);
+          g2.gain.setValueAtTime(0.28, now);
+          g2.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+          out.gain.setValueAtTime(0.0001, now);
+          out.gain.exponentialRampToValueAtTime(0.24, now + 0.012);
+          out.gain.exponentialRampToValueAtTime(0.0008, now + 1.45);
+
+          osc1.connect(out);
+          osc2.connect(g2);
+          g2.connect(out);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 1.55);
+          osc2.stop(now + 0.7);
+        } else if (timbre === 'keys') {
+          const osc = audioCtx.createOscillator();
+          const filt = audioCtx.createBiquadFilter();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(Math.min(4800, freq * 5.2), now);
+          filt.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 0.75);
+
+          out.gain.setValueAtTime(0.0001, now);
+          out.gain.exponentialRampToValueAtTime(0.22, now + 0.018);
+          out.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+
+          osc.connect(filt);
+          filt.connect(out);
+          osc.start(now);
+          osc.stop(now + 1.0);
+        } else if (timbre === 'pluck') {
+          const osc = audioCtx.createOscillator();
+          const filt = audioCtx.createBiquadFilter();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(Math.min(6000, freq * 7), now);
+          filt.frequency.exponentialRampToValueAtTime(freq * 1.1, now + 0.28);
+
+          out.gain.setValueAtTime(0.0001, now);
+          out.gain.exponentialRampToValueAtTime(0.18, now + 0.006);
+          out.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+
+          osc.connect(filt);
+          filt.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        } else {
+          // bass
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const filt = audioCtx.createBiquadFilter();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+          const g2 = audioCtx.createGain();
+          g2.gain.value = 0.14;
+          filt.type = 'lowpass';
+          filt.frequency.value = 520;
+
+          out.gain.setValueAtTime(0.0001, now);
+          out.gain.exponentialRampToValueAtTime(0.32, now + 0.03);
+          out.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+
+          osc1.connect(out);
+          osc2.connect(g2);
+          g2.connect(filt);
+          filt.connect(out);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 1.25);
+          osc2.stop(now + 1.25);
+        }
+      }
+
+      function getGeometry() {
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const maxR = Math.min(width, height) * 0.42;
+        const minR = maxR * 0.22;
+        const step = (maxR - minR) / (tracks.length - 1);
+        return { cx, cy, maxR, minR, step };
+      }
+
+      function trackRadius(index) {
+        const { maxR, step } = getGeometry();
+        return maxR - index * step;
+      }
+
+      function planetPos(track) {
+        const { cx, cy } = getGeometry();
+        const r = trackRadius(track.index);
+        // 0 phase is at 12 o'clock (-PI/2)
+        const angle = track.phase * Math.PI * 2 - Math.PI * 0.5;
+        return { x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r, r, angle };
+      }
+
+      function triggerTrack(track) {
+        const note = SCALES[currentScaleKey].notes[track.index];
+        track.flash = 1;
+        const nowMs = performance.now();
+        track.lastTriggeredAt = nowMs;
+
+        playVoice(note.freq, track.timbre);
+
+        const pos = planetPos(track);
+        ripples.push({
+          x: pos.x,
+          y: pos.y,
+          r: 8,
+          maxR: 64,
+          alpha: 0.9,
+          color: track.color
+        });
+
+        // Connect constellation arc with other recently triggered tracks
+        for (const other of tracks) {
+          if (other.index !== track.index && other.active && nowMs - other.lastTriggeredAt < 260) {
+            const p2 = planetPos(other);
+            constArcs.push({
+              x1: pos.x, y1: pos.y, x2: p2.x, y2: p2.y,
+              color: track.color,
+              alpha: 0.72
+            });
+          }
+        }
+
+        // Update chord readout
+        recentNotes.unshift({ name: note.name, t: nowMs });
+        recentNotes = recentNotes.filter(n => nowMs - n.t < 700).slice(0, 4);
+        const unique = [...new Set(recentNotes.map(n => n.name))];
+        liveNoteBadge.textContent = unique.join(' · ');
+
+        const row = trackListEl.children[track.index];
+        if (row) {
+          row.style.borderColor = track.color;
+          setTimeout(() => {
+            if (track.flash < 0.25 && row) row.style.borderColor = 'var(--border)';
+          }, 180);
+        }
+      }
+
+      function buildTrackList() {
+        trackListEl.innerHTML = '';
+        const notes = SCALES[currentScaleKey].notes;
+        for (const tr of tracks) {
+          const row = document.createElement('div');
+          row.className = 'track-pulse flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs';
+
+          const left = document.createElement('button');
+          left.type = 'button';
+          left.className = 'flex items-center gap-2 min-w-0 cursor-pointer';
+          const dot = document.createElement('span');
+          dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 transition';
+          dot.style.backgroundColor = tr.active ? tr.color : 'var(--border)';
+          const name = document.createElement('span');
+          name.className = 'font-mono tabular-nums font-medium ' + (tr.active ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)] line-through');
+          name.textContent = notes[tr.index].name;
+          left.appendChild(dot);
+          left.appendChild(name);
+          left.addEventListener('click', () => {
+            tr.active = !tr.active;
+            buildTrackList();
+          });
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-1.5 shrink-0';
+
+          const ratioBtn = document.createElement('button');
+          ratioBtn.type = 'button';
+          ratioBtn.className = 'px-1.5 py-0.5 rounded font-mono tabular-nums border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 cursor-pointer';
+          ratioBtn.title = '点击切换公转倍速';
+          ratioBtn.textContent = `${tr.ratio}×`;
+          ratioBtn.addEventListener('click', () => {
+            tr.ratio = (tr.ratio % 12) + 1;
+            ratioBtn.textContent = `${tr.ratio}×`;
+          });
+
+          const timbreBtn = document.createElement('button');
+          timbreBtn.type = 'button';
+          timbreBtn.className = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+          const tObj = TIMBRES.find(t => t.id === tr.timbre) || TIMBRES[0];
+          timbreBtn.textContent = tObj.label;
+          timbreBtn.addEventListener('click', () => {
+            const idx = TIMBRES.findIndex(t => t.id === tr.timbre);
+            const next = TIMBRES[(idx + 1) % TIMBRES.length];
+            tr.timbre = next.id;
+            timbreBtn.textContent = next.label;
+          });
+
+          right.appendChild(ratioBtn);
+          right.appendChild(timbreBtn);
+          row.appendChild(left);
+          row.appendChild(right);
+          trackListEl.appendChild(row);
+        }
+      }
+
+      function applyPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        if (preset.scale) {
+          currentScaleKey = preset.scale;
+          scaleSelect.value = preset.scale;
+          scaleHint.textContent = SCALES[preset.scale].hint;
+        }
+        if (typeof preset.bpm === 'number') {
+          bpm = preset.bpm;
+          bpmSlider.value = bpm;
+          bpmVal.textContent = bpm;
+        }
+        if (typeof preset.echo === 'number') {
+          echoMix = preset.echo / 100;
+          echoSlider.value = preset.echo;
+          echoVal.textContent = `${preset.echo}%`;
+          if (wetGain) wetGain.gain.value = echoMix;
+        }
+        preset.rows.forEach((r, i) => {
+          tracks[i].active = r.active;
+          tracks[i].ratio = r.ratio;
+          tracks[i].phase = r.phase;
+          tracks[i].timbre = r.timbre;
+        });
+        buildTrackList();
+      }
+
+      function randomizePattern() {
+        const keys = Object.keys(SCALES);
+        currentScaleKey = keys[Math.floor(Math.random() * keys.length)];
+        scaleSelect.value = currentScaleKey;
+        scaleHint.textContent = SCALES[currentScaleKey].hint;
+
+        const pools = [
+          [1, 2, 3, 4, 5, 6, 8, 9],
+          [1, 2, 3, 4, 6, 7, 8, 10],
+          [2, 3, 4, 5, 6, 7, 9, 12]
+        ];
+        const ratios = pools[Math.floor(Math.random() * pools.length)];
+        const phaseOpts = [0, 0, 0, 0.25, 0.5, 0.33];
+        tracks.forEach((tr, i) => {
+          tr.active = i === 0 || Math.random() > 0.22;
+          tr.ratio = ratios[i];
+          tr.phase = phaseOpts[Math.floor(Math.random() * phaseOpts.length)];
+          tr.timbre = i < 2 ? 'bass' : TIMBRES[Math.floor(Math.random() * 3)].id;
+        });
+        buildTrackList();
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = stage.getBoundingClientRect();
+        width = Math.max(260, rect.width);
+        height = Math.max(260, rect.height);
+        stage.width = Math.round(width * dpr);
+        stage.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const srect = scope.getBoundingClientRect();
+        sw = Math.max(120, srect.width);
+        sh = Math.max(36, srect.height);
+        scope.width = Math.round(sw * dpr);
+        scope.height = Math.round(sh * dpr);
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        bgStars = Array.from({ length: 72 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.6 + Math.random() * 1.4,
+          a: 0.16 + Math.random() * 0.52,
+          ph: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function drawScope() {
+        sctx.clearRect(0, 0, sw, sh);
+        const mid = sh * 0.5;
+        sctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        sctx.lineWidth = 1;
+        sctx.beginPath();
+        sctx.moveTo(0, mid);
+        sctx.lineTo(sw, mid);
+        sctx.stroke();
+
+        sctx.lineWidth = 2;
+        const grad = sctx.createLinearGradient(0, 0, sw, 0);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.5, '#facc15');
+        grad.addColorStop(1, '#c084fc');
+        sctx.strokeStyle = grad;
+
+        sctx.beginPath();
+        if (analyser && timeDomainData && playing) {
+          analyser.getByteTimeDomainData(timeDomainData);
+          const slice = sw / (timeDomainData.length - 1);
+          for (let i = 0; i < timeDomainData.length; i++) {
+            const v = (timeDomainData[i] - 128) / 128;
+            const y = mid + v * (sh * 0.85);
+            if (i === 0) sctx.moveTo(0, y);
+            else sctx.lineTo(i * slice, y);
+          }
+        } else {
+          sctx.moveTo(0, mid);
+          sctx.lineTo(sw, mid);
+        }
+        sctx.stroke();
+      }
+
+      function drawStage(dt, nowSec) {
+        const { cx, cy, maxR } = getGeometry();
+
+        // Deep observatory background
+        const bg = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(width, height) * 0.65);
+        bg.addColorStop(0, '#14243b');
+        bg.addColorStop(0.65, '#0b1524');
+        bg.addColorStop(1, '#060c16');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, width, height);
+
+        // Twinkling stars
+        for (const s of bgStars) {
+          const a = s.a * (0.6 + 0.4 * Math.sin(nowSec * 1.4 + s.ph));
+          ctx.fillStyle = `rgba(226, 238, 255, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Meridian trigger laser beam (12 o'clock)
+        const beamGrad = ctx.createLinearGradient(cx, cy - maxR - 18, cx, cy);
+        beamGrad.addColorStop(0, 'rgba(255, 224, 130, 0.05)');
+        beamGrad.addColorStop(0.5, 'rgba(255, 224, 130, 0.85)');
+        beamGrad.addColorStop(1, 'rgba(255, 255, 255, 0.15)');
+        ctx.save();
+        ctx.strokeStyle = beamGrad;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - maxR - 16);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Constellation chords between simultaneous triggers
+        for (let i = constArcs.length - 1; i >= 0; i--) {
+          const a = constArcs[i];
+          a.alpha -= dt * 1.45;
+          if (a.alpha <= 0) {
+            constArcs.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = a.alpha;
+          ctx.strokeStyle = a.color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(a.x1, a.y1);
+          ctx.lineTo(a.x2, a.y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Orbit rings
+        for (const tr of tracks) {
+          const r = trackRadius(tr.index);
+          ctx.strokeStyle = tr.active
+            ? `rgba(203, 213, 225, ${(0.18 + tr.flash * 0.45).toFixed(2)})`
+            : 'rgba(100, 116, 139, 0.12)';
+          ctx.lineWidth = tr.active ? 1.2 + tr.flash * 1.8 : 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Trigger node marker on the 12 o'clock line
+          ctx.fillStyle = tr.active ? tr.color : 'rgba(148, 163, 184, 0.25)';
+          ctx.globalAlpha = tr.active ? 0.45 + tr.flash * 0.55 : 0.35;
+          ctx.beginPath();
+          ctx.arc(cx, cy - r, 2.8 + tr.flash * 2.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Shockwave ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += dt * 115;
+          rp.alpha = Math.max(0, 1 - rp.r / rp.maxR);
+          if (rp.alpha <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = rp.alpha * 0.75;
+          ctx.strokeStyle = rp.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Central star core
+        const corePulse = tracks.reduce((acc, t) => acc + t.flash, 0);
+        const coreR = 14 + Math.min(10, corePulse * 3.5);
+        const coreGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, coreR * 2.2);
+        coreGlow.addColorStop(0, 'rgba(255, 248, 220, 0.95)');
+        coreGlow.addColorStop(0.35, 'rgba(250, 204, 21, 0.45)');
+        coreGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = coreGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Planets
+        const notes = SCALES[currentScaleKey].notes;
+        for (const tr of tracks) {
+          tr.flash = Math.max(0, tr.flash - dt * 2.8);
+          const pos = planetPos(tr);
+          const rad = (tr.active ? 7.5 : 5) + tr.flash * 4.5;
+
+          if (tr.active) {
+            const glow = ctx.createRadialGradient(pos.x, pos.y, 1, pos.x, pos.y, rad * 2.8);
+            glow.addColorStop(0, tr.color);
+            glow.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.globalAlpha = 0.35 + tr.flash * 0.55;
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, rad * 2.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.fillStyle = tr.active ? tr.color : 'rgba(100, 116, 139, 0.5)';
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (tr.active) {
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = 0.72 + tr.flash * 0.28;
+            ctx.beginPath();
+            ctx.arc(pos.x - rad * 0.25, pos.y - rad * 0.25, rad * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          // Subtle note label when hovered/dragging or flashing
+          if (draggingTrack === tr.index || tr.flash > 0.35) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '600 12px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(notes[tr.index].name, pos.x, pos.y - rad - 7);
+          }
+        }
+      }
+
+      // Pointer interaction: drag planets or toggle ring
+      function pointerPos(e) {
+        const rect = stage.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      stage.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        const { x, y } = pointerPos(e);
+        const { cx, cy } = getGeometry();
+
+        // Check planet hit first
+        let bestIdx = -1;
+        let bestDist = 20;
+        for (const tr of tracks) {
+          const p = planetPos(tr);
+          const d = Math.hypot(x - p.x, y - p.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = tr.index;
+          }
+        }
+        if (bestIdx >= 0) {
+          draggingTrack = bestIdx;
+          stage.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        // Otherwise check orbit ring hit to toggle active & play a preview
+        const r = Math.hypot(x - cx, y - cy);
+        for (const tr of tracks) {
+          if (Math.abs(r - trackRadius(tr.index)) < 11) {
+            tr.active = !tr.active;
+            if (tr.active) triggerTrack(tr);
+            buildTrackList();
+            break;
+          }
+        }
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (draggingTrack < 0) return;
+        const { x, y } = pointerPos(e);
+        const { cx, cy } = getGeometry();
+        let angle = Math.atan2(y - cy, x - cx) + Math.PI * 0.5;
+        if (angle < 0) angle += Math.PI * 2;
+        tracks[draggingTrack].phase = angle / (Math.PI * 2);
+      });
+
+      stage.addEventListener('pointerup', () => {
+        draggingTrack = -1;
+      });
+
+      // Control bindings
+      playBtn.addEventListener('click', () => {
+        ensureAudio();
+        const wasZero = cycleTime === 0;
+        playing = !playing;
+        playBtn.textContent = playing ? '⏸ 暂停演奏' : '▶ 开始演奏';
+        if (playing && wasZero) {
+          liveNoteBadge.textContent = '演奏中…';
+          for (const tr of tracks) {
+            if (tr.active && tr.phase === 0) triggerTrack(tr);
+          }
+        }
+      });
+
+      randomBtn.addEventListener('click', () => {
+        ensureAudio();
+        randomizePattern();
+      });
+
+      resetPhaseBtn.addEventListener('click', () => {
+        tracks.forEach(t => { t.phase = 0; });
+        cycleTime = 0;
+        cycleReadout.textContent = '周期 1.00';
+      });
+
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          applyPreset(btn.dataset.preset);
+        });
+      });
+
+      scaleSelect.addEventListener('change', () => {
+        currentScaleKey = scaleSelect.value;
+        scaleHint.textContent = SCALES[currentScaleKey].hint;
+        buildTrackList();
+      });
+
+      bpmSlider.addEventListener('input', () => {
+        bpm = Number(bpmSlider.value);
+        bpmVal.textContent = bpm;
+      });
+
+      echoSlider.addEventListener('input', () => {
+        const v = Number(echoSlider.value);
+        echoMix = v / 100;
+        echoVal.textContent = `${v}%`;
+        if (wetGain) wetGain.gain.value = echoMix;
+      });
+
+      volSlider.addEventListener('input', () => {
+        const v = Number(volSlider.value);
+        masterVol = v / 100;
+        volVal.textContent = `${v}%`;
+        if (masterGain) masterGain.gain.value = masterVol * 0.65;
+      });
+
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+        lastFrame = now;
+
+        if (playing) {
+          // 1 base cycle = 8 beats at BPM
+          const cyclesPerSec = (bpm / 60) / 8;
+          cycleTime += dt * cyclesPerSec;
+          cycleReadout.textContent = `周期 ${(1 + cycleTime).toFixed(2)}`;
+
+          for (const tr of tracks) {
+            if (draggingTrack === tr.index) continue;
+            const prevPhase = tr.phase;
+            const nextPhase = (prevPhase + dt * cyclesPerSec * tr.ratio) % 1;
+            tr.phase = nextPhase;
+            if (tr.active && nextPhase < prevPhase) {
+              triggerTrack(tr);
+            }
+          }
+        }
+
+        drawStage(dt, now / 1000);
+        drawScope();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      applyPreset('winter');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>奥黛丽 · 星轨专注白噪音混音台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Dynamic Low-Overhead Atmosphere Canvas -->
+  <canvas id="atmosphereCanvas" aria-hidden="true"></canvas>
+
+  <!-- Main Glassmorphism Workspace -->
+  <div id="appShell" class="app-shell">
+    <!-- Top Brand Header -->
+    <header class="brand-header glass-panel">
+      <div class="brand-left">
+        <div class="avatar-ring" title="奥黛丽在星轨旁陪着你 ♪">
+          <img
+            src="assets/avatar.png"
+            alt="奥黛丽头像"
+            class="brand-avatar"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          >
+          <span class="avatar-fallback" aria-hidden="true">✦</span>
+          <span class="avatar-status-dot" aria-hidden="true"></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>奥黛丽 · 星轨专注白噪音混音台</h1>
+            <span class="badge-offline" title="纯本地 Web Audio 实时合成，零外部依赖">离线纯合成</span>
+          </div>
+          <p id="audreyWhisper" class="audrey-whisper" role="status" aria-live="polite">
+            星轨调音台已经准备好啦，点一下播放，让温柔的白噪音包裹你吧 ♪
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="pureModeBtn" class="icon-pill-btn" type="button" title="隐藏混音卡片，纯享氛围画布 (H)">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span>纯享画布</span>
+          <kbd class="kbd-hint">H</kbd>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-pill-btn" type="button" title="切换午夜星空 / 晨光白昼主题">
+          <svg id="themeIconMoon" class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+          </svg>
+          <svg id="themeIconSun" class="btn-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span id="themeToggleLabel">午夜星空</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Master Controls, Sleep Timer & Pomodoro Bar -->
+    <section class="control-bar glass-panel" aria-label="主控栏">
+      <div class="master-playback-group">
+        <button id="playPauseBtn" class="play-btn" type="button" aria-pressed="false" title="播放 / 暂停 (Space)">
+          <svg id="iconPlay" class="play-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/>
+          </svg>
+          <svg id="iconPause" class="play-svg hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/>
+            <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/>
+          </svg>
+          <span id="playBtnText">开始聆听</span>
+        </button>
+
+        <div class="master-volume-wrap">
+          <button id="muteBtn" class="mute-btn" type="button" aria-pressed="false" title="静音切换 (M)">
+            <svg id="iconVolOn" class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="iconVolMute" class="btn-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <div class="master-slider-box">
+            <div class="slider-meta">
+              <span>总音量</span>
+              <span id="masterVolumeValue" class="tabular-nums">78%</span>
+            </div>
+            <input
+              id="masterVolumeSlider"
+              class="range-slider master-range"
+              type="range"
+              min="0"
+              max="100"
+              value="78"
+              aria-label="总音量"
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="timer-tools-group">
+        <!-- Sleep Timer -->
+        <div class="sleep-timer-box" aria-label="睡眠定时">
+          <div class="sleep-label-row">
+            <span class="mini-label">
+              <svg class="mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+              睡眠渐弱
+            </span>
+            <span id="sleepCountdown" class="sleep-countdown tabular-nums hidden"></span>
+          </div>
+          <div id="sleepPills" class="pill-group" role="group" aria-label="睡眠定时时长">
+            <button type="button" class="seg-pill active" data-minutes="0">关闭</button>
+            <button type="button" class="seg-pill" data-minutes="15">15m</button>
+            <button type="button" class="seg-pill" data-minutes="30">30m</button>
+            <button type="button" class="seg-pill" data-minutes="60">60m</button>
+            <button type="button" class="seg-pill" data-minutes="90">90m</button>
+          </div>
+        </div>
+
+        <!-- Pomodoro Toggle Button -->
+        <button id="pomoToggleBtn" class="pomo-toggle-btn" type="button" aria-expanded="false" aria-controls="pomoDrawer">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 1.5"/>
+            <path d="M9 2h6"/>
+            <path d="M12 2v3"/>
+          </svg>
+          <span>番茄钟</span>
+          <span id="pomoMiniBadge" class="pomo-mini-badge tabular-nums">25:00</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Collapsible Focus Pomodoro Drawer -->
+    <section id="pomoDrawer" class="pomo-drawer glass-panel collapsed" aria-label="轻量专注番茄钟">
+      <div class="pomo-drawer-inner">
+        <div class="pomo-mode-group" role="group" aria-label="番茄钟模式">
+          <button id="pomoFocusBtn" type="button" class="seg-pill active" data-mode="focus">专注 25 分钟</button>
+          <button id="pomoBreakBtn" type="button" class="seg-pill" data-mode="break">小憩 5 分钟</button>
+        </div>
+
+        <div class="pomo-center-display">
+          <span id="pomoTimeDisplay" class="pomo-time tabular-nums">25:00</span>
+          <div class="pomo-progress-track" aria-hidden="true">
+            <div id="pomoProgressFill" class="pomo-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="pomo-controls">
+          <button id="pomoStartPauseBtn" type="button" class="action-pill primary">开始专注</button>
+          <button id="pomoResetBtn" type="button" class="action-pill">重置</button>
+          <button id="pomoChimeTestBtn" type="button" class="action-pill subtle" title="试听结束时的星轨风铃提醒">试听提醒铃</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Presets & My Recipes Bar -->
+    <section class="presets-bar glass-panel" aria-label="场景预设与我的配方">
+      <div class="presets-row">
+        <span class="row-tag">星轨场景</span>
+        <div id="builtinPresets" class="chip-list">
+          <button type="button" class="preset-chip" data-preset="winter_observatory">冬夜天文台</button>
+          <button type="button" class="preset-chip" data-preset="fireplace_code">壁炉读代码</button>
+          <button type="button" class="preset-chip" data-preset="midnight_train">午夜列车</button>
+          <button type="button" class="preset-chip" data-preset="seaside_daydream">海边发呆</button>
+        </div>
+        <div class="preset-utils">
+          <button id="randomMixBtn" type="button" class="util-chip" title="随机组合 2-4 条治愈声景">
+            <svg class="mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"/>
+              <line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/>
+              <line x1="15" y1="15" x2="21" y2="21"/>
+              <line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+            随机灵感混音
+          </button>
+          <button id="clearAllBtn" type="button" class="util-chip danger-soft" title="关闭全部 8 条音轨">
+            全部清零
+          </button>
+        </div>
+      </div>
+
+      <div class="recipes-row">
+        <span class="row-tag">我的配方 <em id="recipeCount" class="recipe-count tabular-nums">(0/4)</em></span>
+        <div id="customRecipesList" class="chip-list"></div>
+
+        <div class="recipe-save-wrap">
+          <button id="openSaveRecipeBtn" type="button" class="save-recipe-btn">
+            + 保存当前配方
+          </button>
+          <form id="saveRecipeForm" class="save-recipe-form hidden">
+            <input
+              id="recipeNameInput"
+              type="text"
+              maxlength="16"
+              placeholder="给配方起个名字…"
+              autocomplete="off"
+              aria-label="自定义配方名称"
+            >
+            <button type="submit" class="mini-confirm-btn">保存</button>
+            <button id="cancelSaveRecipeBtn" type="button" class="mini-cancel-btn">取消</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-Track Soundscape Grid -->
+    <main id="tracksGrid" class="tracks-grid" aria-label="8轨白噪音混音台"></main>
+
+    <!-- Footer Status & Shortcuts -->
+    <footer class="mixer-footer">
+      <div class="footer-left">
+        <span id="activeTrackSummary" class="footer-stat">已开启 3 / 8 轨 · 防削波压限已护航</span>
+      </div>
+      <div class="footer-shortcuts">
+        <span><kbd>Space</kbd> 播放/暂停</span>
+        <span><kbd>M</kbd> 静音</span>
+        <span><kbd>H</kbd> 纯享画布</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Return Pill for Pure Atmosphere Mode -->
+  <div id="pureModeDock" class="pure-mode-dock hidden" aria-hidden="true">
+    <button id="purePlayBtn" class="pure-dock-btn" type="button" title="播放 / 暂停 (Space)">
+      <span id="purePlayDot" class="pure-dot"></span>
+      <span id="purePlayLabel">暂停中</span>
+    </button>
+    <span id="pureSleepBadge" class="pure-sleep-badge tabular-nums hidden"></span>
+    <button id="exitPureModeBtn" class="pure-dock-btn accent" type="button">
+      返回混音台 <kbd class="kbd-hint">H</kbd>
+    </button>
+  </div>
+
+  <script defer src="audio_engine.js"></script>
+  <script defer src="visuals.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

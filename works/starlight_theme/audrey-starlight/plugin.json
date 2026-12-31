@@ -1,0 +1,12 @@
+{
+  "name": "audrey-starlight",
+  "displayName": "奥黛丽 · 星轨猫娘主题",
+  "description": "Paired Dark & Light UI themes featuring Audrey (starry blue-lavender catgirl) widescreen observatory wallpapers, coordinated starlight palettes, and custom syntax highlighting.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "帮我调整奥黛丽主题的壁纸透明度或配色",
+    "把首页壁纸换成更简约的动态星轨 SVG",
+    "为当前主题新增一套高对比度代码配色"
+  ]
+}

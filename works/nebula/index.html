@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#03040a" />
+  <title>NEBULA · 粒子星河创作台</title>
+  <meta name="description" content="二十六万颗 GPU 粒子 + 实时生成式音乐 + 拖尾景深与视频录制的交互式星河。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NEBULA · 粒子星河创作台" />
+  <meta property="og:description" content="262,144 颗 GPU 实时演算粒子 · 11 种数学形态 · 生成式音乐 · 支持文字/图片塑形与参数链接分享。" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050714'/%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='35%25' stop-color='%237af0ff'/%3E%3Cstop offset='75%25' stop-color='%23a68bff' stop-opacity='.5'/%3E%3Cstop offset='100%25' stop-color='%23ff6fd8' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='24' fill='url(%23g)'/%3E%3Cpath d='M32 10 L35 29 L54 32 L35 35 L32 54 L29 35 L10 32 L29 29 Z' fill='%23fff' opacity='.92'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <!-- 开场 -->
+  <section id="intro">
+    <div class="intro-inner">
+      <div class="eyebrow">WEBGL2 · GPU PARTICLES · CREATIVE STUDIO</div>
+      <h1 class="title" aria-label="NEBULA">
+        <span>N</span><span>E</span><span>B</span><span>U</span><span>L</span><span>A</span>
+      </h1>
+      <p class="subtitle">
+        <b id="introCount">262,144</b> 颗粒子，在你的显卡上实时演算<br />
+        11 种数学形态 · 运动拖尾与景深散景 · 实时录制与参数分享
+      </p>
+      <div class="intro-actions">
+        <button id="btnStart" class="btn-primary"><span>进入星河</span><small>开启声音</small></button>
+        <button id="btnSilent" class="btn-ghost">静音进入</button>
+      </div>
+      <p class="intro-tip">建议戴上耳机，用桌面版 Chrome / Edge 打开效果最好</p>
+    </div>
+  </section>
+
+  <!-- 顶部左侧 HUD -->
+  <header id="hud" class="ui">
+    <div class="brand"><i class="dot"></i>NEBULA</div>
+    <div class="stats">
+      <span id="statFps">-- FPS</span>
+      <span id="statCount">262,144 粒子</span>
+      <span id="statShape">星系</span>
+      <span id="statMode">斥力</span>
+    </div>
+  </header>
+
+  <!-- 顶部独立操作栏 -->
+  <div id="topbar" class="glass ui" role="toolbar" aria-label="快捷操作栏">
+    <button id="tbExplode" title="爆炸 [Space]"><b>💥</b><span>爆炸</span></button>
+    <button id="tbForce" title="切换鼠标力场 [F]"><b>🌀</b><span id="tbForceLabel">斥力</span></button>
+    <div class="tb-sep"></div>
+    <button id="tbRecord" title="录制 WebM 视频 [V]"><i class="rec-dot"></i><span id="tbRecordLabel">录制</span></button>
+    <button id="tbShot" title="保存截图 [P]"><b>📸</b><span>截图</span></button>
+    <button id="tbShare" title="复制参数分享链接"><b>🔗</b><span>分享</span></button>
+    <button id="tbReset" title="重置参数与视角 [R]"><b>↻</b><span>重置</span></button>
+    <div class="tb-sep"></div>
+    <button id="tbHide" title="隐藏界面 [H]"><b>👁</b><span>沉浸</span></button>
+    <button id="tbPanel" class="active" title="展开/收起控制台"><b>🎛</b><span>控制台</span></button>
+  </div>
+
+  <!-- 底部双层创作坞 -->
+  <nav id="dock" class="glass ui">
+    <div class="dock-shapes">
+      <button data-shape="galaxy" title="星系 [1]"><b>🌌</b><span>星系</span></button>
+      <button data-shape="text" title="文字 [2]"><b>✍️</b><span>文字</span></button>
+      <button data-shape="heart" title="心 [3]"><b>❤️</b><span>心</span></button>
+      <button data-shape="saturn" title="星环 [4]"><b>🪐</b><span>星环</span></button>
+      <button data-shape="dna" title="DNA [5]"><b>🧬</b><span>DNA</span></button>
+      <button data-shape="lorenz" title="洛伦兹吸引子 [6]"><b>🦋</b><span>洛伦兹</span></button>
+      <button data-shape="knot" title="三叶结 [7]"><b>➰</b><span>纽结</span></button>
+      <button data-shape="blackhole" title="黑洞吸积盘 [8]"><b>🕳️</b><span>黑洞</span></button>
+      <button data-shape="mobius" title="莫比乌斯环 [9]"><b>♾️</b><span>莫比乌斯</span></button>
+      <button data-shape="jellyfish" title="发光水母 [0]"><b>🪼</b><span>水母</span></button>
+      <button data-shape="atom" title="原子轨道 [-]"><b>⚛️</b><span>原子</span></button>
+      <button id="btnImage" title="用图片塑形（也可直接拖入图片）"><b>🖼️</b><span>图片</span></button>
+    </div>
+    <div class="dock-bar">
+      <div class="dock-transport">
+        <button id="btnPrev" title="上一个形态 [[]">‹</button>
+        <button id="btnTour" title="自动巡游开关">⏸</button>
+        <button id="btnNext" title="下一个形态 []]">›</button>
+      </div>
+      <div class="sep"></div>
+      <form id="textForm" autocomplete="off">
+        <input id="textInput" maxlength="30" placeholder="输入文字，回车凝聚（用 | 换行）" />
+        <button type="submit">凝聚</button>
+      </form>
+      <div class="sep"></div>
+      <button id="btnSound" class="dock-chip" title="开关音乐 [M]">🔇</button>
+      <input id="fileInput" type="file" accept="image/*" hidden />
+    </div>
+  </nav>
+
+  <!-- 右侧分栏创作控制台 -->
+  <aside id="panel" class="glass ui">
+    <div class="panel-tabs" role="tablist">
+      <button class="active" data-tab="physics" role="tab">物理</button>
+      <button data-tab="optics" role="tab">光学</button>
+      <button data-tab="camera" role="tab">镜头</button>
+      <button data-tab="presets" role="tab">预设</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- 物理 -->
+      <section class="tab-pane active" data-pane="physics">
+        <div class="group-title">鼠标力场模式</div>
+        <div class="seg seg-4" id="forceSeg">
+          <button data-mode="0">斥力</button>
+          <button data-mode="1">引力</button>
+          <button data-mode="2">涡旋</button>
+          <button data-mode="3">波纹</button>
+        </div>
+
+        <div class="group-title">动力学参数</div>
+        <label class="row"><span>湍流</span><input type="range" data-k="turb" min="0" max="6" step="0.01" /><em></em></label>
+        <label class="row"><span>引力</span><input type="range" data-k="spring" min="1" max="16" step="0.01" /><em></em></label>
+        <label class="row"><span>阻尼</span><input type="range" data-k="damping" min="0.6" max="6" step="0.01" /><em></em></label>
+        <label class="row"><span>流场尺度</span><input type="range" data-k="noiseScale" min="0.1" max="1" step="0.01" /><em></em></label>
+        <label class="row"><span>鼠标力场</span><input type="range" data-k="mouse" min="0" max="3" step="0.01" /><em></em></label>
+        <label class="row"><span>爆炸力度</span><input type="range" data-k="explodeStr" min="3" max="14" step="0.1" /><em></em></label>
+
+        <div class="group-title">粒子数量</div>
+        <div class="seg" id="countSeg">
+          <button data-count="256">65K</button>
+          <button data-count="512">262K</button>
+          <button data-count="1024">1M</button>
+        </div>
+      </section>
+
+      <!-- 光学 -->
+      <section class="tab-pane" data-pane="optics">
+        <div class="group-title">渲染风格</div>
+        <div class="seg" id="styleSeg">
+          <button data-style="0">星尘</button>
+          <button data-style="1">星芒</button>
+          <button data-style="2">棱镜</button>
+        </div>
+
+        <div class="group-title">镜头与后处理</div>
+        <label class="row"><span>拖尾残影</span><input type="range" data-k="trail" min="0" max="0.94" step="0.01" /><em></em></label>
+        <label class="row"><span>景深虚化</span><input type="range" data-k="dof" min="0" max="2.5" step="0.01" /><em></em></label>
+        <label class="row"><span>焦距</span><input type="range" data-k="focus" min="3" max="20" step="0.1" /><em></em></label>
+        <label class="row"><span>辉光</span><input type="range" data-k="bloom" min="0" max="2.5" step="0.01" /><em></em></label>
+        <label class="row"><span>曝光</span><input type="range" data-k="exposure" min="0.2" max="3" step="0.01" /><em></em></label>
+        <label class="row"><span>粒子尺寸</span><input type="range" data-k="size" min="0.3" max="3" step="0.01" /><em></em></label>
+        <label class="row"><span>色差</span><input type="range" data-k="chroma" min="0" max="3" step="0.01" /><em></em></label>
+        <label class="row"><span>星云浓度</span><input type="range" data-k="nebula" min="0" max="2.5" step="0.01" /><em></em></label>
+
+        <div class="group-title">配色方案（9 套）</div>
+        <div id="palettes" class="palettes"></div>
+      </section>
+
+      <!-- 镜头 -->
+      <section class="tab-pane" data-pane="camera">
+        <div class="group-title">运镜与律动</div>
+        <label class="row"><span>自转速度</span><input type="range" data-k="rotSpeed" min="0" max="0.6" step="0.01" /><em></em></label>
+        <label class="row"><span>律动强度</span><input type="range" data-k="pulseAmp" min="0" max="0.25" step="0.005" /><em></em></label>
+        <label class="row"><span>巡游间隔</span><input type="range" data-k="tourHold" min="4" max="25" step="0.5" /><em></em></label>
+
+        <div class="group-title">模式开关</div>
+        <label class="switch"><input type="checkbox" data-k="autoTour" /><i></i><span>自动巡游形态</span></label>
+        <label class="switch"><input type="checkbox" data-k="autoPalette" /><i></i><span>随形态切换配色</span></label>
+        <label class="switch"><input type="checkbox" data-k="autoRotate" /><i></i><span>自动缓慢旋转</span></label>
+        <label class="switch"><input type="checkbox" id="soundToggle" /><i></i><span>生成式环境音乐</span></label>
+
+        <div class="actions">
+          <button id="btnResetCam">🎯 视角归位</button>
+          <button id="btnClearTrail">🧹 清空残影</button>
+        </div>
+        <p class="panel-note">提示：开启「拖尾残影」后旋转视角可拍出长曝光星轨效果；按 <kbd>H</kbd> 进入纯净放映模式。</p>
+      </section>
+
+      <!-- 预设与分享 -->
+      <section class="tab-pane" data-pane="presets">
+        <div class="group-title">精选预设</div>
+        <div id="builtinPresets" class="preset-grid"></div>
+
+        <div class="group-title">我的快照</div>
+        <form id="savePresetForm" class="save-form" autocomplete="off">
+          <input id="presetName" maxlength="16" placeholder="输入快照名称…" />
+          <button type="submit">保存</button>
+        </form>
+        <div id="userPresets" class="user-presets"></div>
+
+        <div class="group-title">分享与恢复</div>
+        <div class="actions">
+          <button id="btnShareLink">🔗 复制链接</button>
+          <button id="btnResetAll">↻ 恢复默认</button>
+        </div>
+        <p class="panel-note">分享链接会把当前形态、物理/光学参数、配色与视角编码进 URL，打开即可复现。</p>
+      </section>
+    </div>
+  </aside>
+
+  <div id="hint" class="ui">
+    拖拽旋转 · 滚轮缩放 · <kbd>F</kbd> 切换力场 · 单击冲击波 · <kbd>Space</kbd> 爆炸 · <kbd>V</kbd> 录制 · <kbd>H</kbd> 沉浸
+  </div>
+
+  <div id="recBadge" hidden><i class="rec-dot"></i><span id="recTime">00:00</span><small id="recSize">0.0 MB</small></div>
+  <div id="toast"><div class="t-title"></div><div class="t-sub"></div></div>
+  <div id="dropzone"><div>松开鼠标，让粒子拼出这张图</div></div>
+
+  <div id="fallback" hidden>
+    <h2>你的浏览器暂不支持 WebGL2 浮点渲染</h2>
+    <p>请使用最新版 Chrome / Edge / Firefox，并确认已开启硬件加速。</p>
+  </div>
+
+  <script src="js/math.js"></script>
+  <script src="js/glutil.js"></script>
+  <script src="js/shaders.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/recorder.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "id": "audrey-dark",
+  "label": "Audrey Starlight",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0d1326",
+    "foreground": "#eaf0ff",
+    "primary": "#a78bfa",
+    "primaryForeground": "#0c0f1d",
+    "codeForeground": "#7dd3fc",
+    "sidebar": "#0a0f1f",
+    "card": "#141c34",
+    "homeGlow": "#a78bfa33",
+    "border": "#a78bfa2e",
+    "cardBorder": "#93c5fd29",
+    "link": "#93c5fd",
+    "success": "#4ade80",
+    "warning": "#fde047",
+    "error": "#fb7185"
+  },
+  "syntax": {
+    "comment": "#8393ba",
+    "punctuation": "#b8c5e3",
+    "property": "#7dd3fc",
+    "deleted": "#fb7185",
+    "inserted": "#4ade80",
+    "tag": "#f472b6",
+    "constant": "#fde047",
+    "number": "#fcd34d",
+    "string": "#86efac",
+    "attrName": "#c4b5fd",
+    "builtin": "#67e8f9",
+    "operator": "#f0abfc",
+    "variable": "#e2e8ff",
+    "attrValue": "#86efac",
+    "keyword": "#c084fc",
+    "function": "#60a5fa",
+    "className": "#fde68a",
+    "regex": "#fda4af"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/audrey-home-dark.webp",
+      "rendering": "auto",
+      "opacity": 0.85
+    },
+    "chat": {
+      "src": "assets/audrey-home-dark.jpg",
+      "rendering": "auto",
+      "opacity": 0.14
+    }
+  }
+}
